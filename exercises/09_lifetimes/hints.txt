@@ -1,0 +1,14 @@
+=== lifetimes1
+- `longest`: `pub fn longest<'a>(a: &'a str, b: &'a str) -> &'a str`.
+- `first_of`: `pub fn first_of<'a>(a: &'a str, _b: &str) -> &'a str` (do NOT tie `_b` to `'a`).
+- `before_sep`: `pub fn before_sep<'a>(text: &'a str, sep: &str) -> &'a str`.
+- `Tag`: use two lifetime parameters `pub struct Tag<'p, 'l> { pub prefix: &'p str, pub label: &'l str }` and return `-> &'l str` from `label(&self)`.
+
+=== lifetimes2
+- `parse`: split `src.lines()`, `.map(str::trim)`, filter out empty lines and `#` comments, `filter_map(|l| l.split_once('='))`, trim both halves, and collect into `Vec<(&'a str, &'a str)>`.
+- `get`: `self.entries.iter().find(|(k, _)| *k == key).map(|(_, v)| *v)`.
+
+=== lifetimes3
+- Use `let remainder = self.remainder.as_mut()?;`.
+- If `let Some(pos) = remainder.find(self.delim)`, slice `head = &remainder[..pos]`, advance `*remainder = &remainder[pos + self.delim.len()..]`, and return `Some(head)`.
+- Otherwise, `self.remainder.take()` returns the final tail and leaves `None` for subsequent calls!

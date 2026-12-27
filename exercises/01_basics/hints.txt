@@ -1,0 +1,24 @@
+=== basics1
+- `classify`: `match celsius { i32::MIN..=-1 => "freezing", 0..=15 => "cold", 16..=25 => "mild", _ => "hot" }`.
+  Range patterns are inclusive with `..=`.
+- `first_power_of_two_above`: start `let mut p = 1;` then `loop { if p > n { break p; } p *= 2; }`.
+  (In real code you'd write `(n + 1).next_power_of_two()`.)
+- `abs_diff`: `if a > b { a - b } else { b - a }`. Subtracting the other way would underflow and panic.
+
+=== basics2
+- `average`: sum into an `i64` or `f64` (summing `i32::MAX` twice overflows `i32`!), then divide by `xs.len() as f64`.
+- `checked_factorial`: start with `let mut acc: u64 = 1;` and loop `for k in 1..=n as u64`, doing
+  `acc = acc.checked_mul(k)?;`. The `?` returns `None` early. Finish with `Some(acc)`.
+- `min_max`: initialise both from `xs[0]`, then loop over `xs` updating with comparisons (or `.min()`/`.max()` on i64).
+- `odometer`: `reading.wrapping_add(km)`.
+- `volume`: widen first: `let v = current as i16 + delta;` can still overflow for extreme deltas, so use
+  `(current as i16).saturating_add(delta).clamp(0, 100) as u8`.
+
+=== basics3
+- Shadowing chain:
+  `let input = input.trim();`
+  `let input = input.strip_suffix(['C', 'c']).unwrap_or(input);`
+  `let input: f64 = input.parse().unwrap();`
+- Labeled break: `'outer: for (r, row) in grid.iter().enumerate() { for (c, &v) in row.iter().enumerate() { if v < 0 { found = Some((r, c)); break 'outer; } } }`.
+  (Returning directly from inside the loops also works, but practise the label!)
+- Collatz: `let mut n = n; let mut steps = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 }; steps += 1; }`.

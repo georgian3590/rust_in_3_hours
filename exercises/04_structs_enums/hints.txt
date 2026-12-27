@@ -1,0 +1,20 @@
+=== structs1
+- `new`: `Self { owner: owner.to_string(), balance: initial }`.
+- `owner(&self) -> &str`: return `&self.owner`.
+- `deposit` / `withdraw`: mutate `self.balance.0`, guarding `amount.0 > 0`.
+- `close(self)`: simply return `(self.owner, self.balance)` — moving the fields out consumes `self`.
+
+=== enums1
+- Match on `*self` (or `self`, since `Shape` is `Copy`) to bind `radius`, `width`, `height`, `base` by value.
+- `run_commands`: iterate `for cmd in cmds` and match `Command::Move { dx, dy }`, `Command::Reset`, `Command::Say(msg)` (clone `msg` to push a `String`).
+
+=== enums2
+- Match on the tuple `(self, event)`.
+- Guard `Order::Draft { items }` + `OrderEvent::Submit` with `if !items.is_empty()`.
+- Combine `Draft` and `Pending` cancellation with `|` pattern: `(Order::Draft { .. } | Order::Pending { .. }, OrderEvent::Cancel(reason))`.
+- Final arm: `(state, _) => state`.
+
+=== patterns1
+- `describe_slice`: order matters! Put `[]`, `[x]`, `[a, b]` before `[first, .., last]`.
+- `route_packet`: put the guarded `Retry` arm BEFORE the general `500..=599` arm. Use `code @ (429 | 503)` to capture the matched status code.
+- `bookend_sum`: `match xs { [first, .., last] if *first > 0 && first == last => Some(xs.iter().sum()), _ => None }`.

@@ -1,0 +1,19 @@
+=== vecs1
+- `append_evens`: collect matching values first with `let evens: Vec<i32> = v.iter().copied().filter(|x| x % 2 == 0).collect();`, then `v.extend(evens);`.
+- `dedup_keep_order`: keep a `let mut seen = HashSet::new();` and `xs.iter().copied().filter(|x| seen.insert(*x)).collect()`.
+- `remove_negatives`: `v.retain(|x| *x >= 0);`.
+- `chunk_sums`: `xs.chunks(size).map(|c| c.iter().sum()).collect()`.
+- `max_window_sum`: `xs.windows(width).map(|w| w.iter().sum()).max()`.
+- `top_k`: if `k == 0`, return `vec![]`. Push `Reverse(x)` into a `BinaryHeap<Reverse<i32>>`, popping whenever `heap.len() > k`. Extract values with `into_sorted_vec()` or collect and sort descending.
+
+=== strings1
+- `reverse_chars`: `s.chars().rev().collect()`.
+- `capitalize_words`: iterate `s.split_whitespace()`, take `let mut chars = word.chars();`, uppercase the first char with `first.to_uppercase().collect::<String>() + chars.as_str()`, and `.join(" ")`.
+- `truncate_chars`: `match s.char_indices().nth(max_chars) { Some((idx, _)) => &s[..idx], None => s }`.
+- `char_and_byte_len`: `(s.chars().count(), s.len())`.
+- `is_palindrome`: filter `c.is_alphanumeric()`, `flat_map(char::to_lowercase)`, collect into a `Vec<char>`, and compare `cleaned.iter().eq(cleaned.iter().rev())`.
+
+=== hashmaps1
+- `word_frequencies`: clean each token with `raw.trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase()`. Update with `*counts.entry(cleaned).or_insert(0) += 1;`, then sort by `b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0))`.
+- `group_anagrams`: sort the lowercased word's `Vec<char>` to use as the `HashMap` key. Push into `groups.entry(key).or_default()`.
+- `invert_map`: `inverted.entry(v.to_string()).or_default().push(k.to_string());`, then sort each category's values and sort the outer `Vec` by category name.

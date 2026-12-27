@@ -1,0 +1,18 @@
+=== borrowing1
+1. `first_then_push`: call `.copied()` BEFORE `v.push(extra)`. The shared borrow ends immediately because `i32` is `Copy`.
+2. `push_and_report`: compute `let prev_len = log.last().map_or(0, String::len);` before `log.push(...)`.
+3. `greet_all`: replace `self.log_mut()` with `self.log` so Rust can split the borrow across fields (`self.players` shared, `self.log` exclusive).
+4. `drop_negatives`: `v.retain(|x| *x >= 0);`.
+5. `bump_last`: you only need to push `0` in the `None` branch (or in fact the `else` branch already pushes `delta` directly — just remove `v.push(0);` from the `Some` branch!).
+
+=== borrowing2
+- `first_word`: `let s = s.trim_start(); match s.find(char::is_whitespace) { Some(i) => &s[..i], None => s }`.
+- `split_once_char`: `let idx = s.find(sep)?; Some((&s[..idx], &s[idx + sep.len_utf8()..]))`. Remember `len_utf8()`, not `1`.
+- `longest_common_prefix`: zip `first.char_indices()` with `word.chars()`, tracking `matched = i + c1.len_utf8()` while chars match, and take `end = end.min(matched)`.
+- `trim_slice`: use `slice.iter().position(|x| x != target)` and `rposition`.
+
+=== borrowing3
+- `rotate_left`: guard `slice.is_empty()`, compute `let k = k % slice.len();`, then `slice[..k].reverse(); slice[k..].reverse(); slice.reverse();`.
+- `partition`: keep a `write = 0` cursor; for `read in 0..slice.len()`, if `pred(&slice[read])`, `slice.swap(write, read); write += 1;`.
+- `reverse_words`: `buf.reverse()`, then reverse each space-delimited range `buf[start..i]`.
+- `swap_ends`: `assert!(2 * n <= slice.len()); let (left, right) = slice.split_at_mut(n);` then zip `left.iter_mut()` with `&mut right[right.len() - n..]` and call `std::mem::swap`.

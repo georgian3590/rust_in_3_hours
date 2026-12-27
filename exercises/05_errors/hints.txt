@@ -1,0 +1,33 @@
+=== errors1
+- `parse_port`: `str::parse::<u16>()` returns a `Result`; `.ok()` turns it into an `Option`, then `.filter(|&p| p != 0)`.
+  Don't forget `.trim()` first. `u16` parsing already rejects `-1` and `65536`.
+- `user_age`: `users.iter().find(|(n, _)| *n == name)` gives `Option<&(&str, u32)>`. `.map(|&(_, age)| age)`, then
+  `.ok_or_else(|| format!("no user named {name}"))`.
+- `setting_or`: `raw.and_then(|s| s.parse().ok()).unwrap_or(default)`.
+- `parse_optional`: `raw.map(|s| s.parse::<i32>())` is an `Option<Result<..>>`. One method flips it inside out.
+- `first_even_doubled`: `xs.iter().copied().find(|x| x % 2 == 0)` then `.and_then(|x| x.checked_mul(2))`.
+- `render`: `r.map(|v| format!("ok: {v}")).unwrap_or_else(|e| format!("error: {e}"))`.
+
+=== errors2
+- `Display`: `match self { DurationError::Empty => write!(f, "empty duration"), ... }`. Copy the exact messages from the docs.
+- `source()`: `match self { DurationError::BadNumber(e) => Some(e), _ => None }`. `&ParseIntError` coerces to `&(dyn Error + 'static)`.
+- `From`: `fn from(e: ParseIntError) -> Self { DurationError::BadNumber(e) }`. Now `digits.parse::<u32>()?` works in a
+  function returning `Result<_, DurationError>`.
+- `parse_duration`: strip whitespace (`input.chars().filter(|c| !c.is_whitespace()).collect::<String>()`), return
+  `Empty` if nothing is left, then walk the chars keeping a `digits: String` buffer. On a digit, push it. Otherwise match
+  the unit (`'h' => 3600`, ..., `other => return Err(DurationError::UnknownUnit(other))`), then
+  `let n: u32 = digits.parse()?;`, add `u64::from(n) * unit`, and `digits.clear()`.
+- After the loop, leftover digits mean `MissingUnit(digits)`.
+
+=== errors3
+- `source()`: `FieldError` is like errors2 (`BadAge(e) => Some(e)`); `RecordError` is just `Some(&self.kind)`.
+- Write a helper that yields `(line_number, line)` for the non-skipped lines:
+  `input.lines().enumerate().map(|(i, l)| (i + 1, l)).filter(...)`. Enumerate BEFORE filtering so numbers stay right.
+- `parse_users`: map each line to `parse_user(l).map_err(|kind| RecordError { line, kind })` and `collect()` into
+  `Result<Vec<User>, RecordError>`; collect short-circuits on the first `Err`.
+- `validate_users`: a `for` loop pushing into two `Vec`s is perfectly idiomatic (or `partition` then unwrap each side).
+- `error_chain`: `std::iter::successors(Some(err), |&e| e.source()).map(|e| e.to_string()).collect()`.
+  Note `|&e|`, not `|e|`: the closure receives a `&&dyn Error`, and you want the inner reference.
+- `failing_line`: `err.downcast_ref::<RecordError>().map(|r| r.line)`.
+- `total_age`: `let users = parse_users(input)?;` (the `?` boxes the `RecordError`), then
+  `if users.is_empty() { return Err("no users".into()); }` and sum `u32::from(u.age)`.

@@ -1,0 +1,14 @@
+=== box1
+- `eval`: recursively match each variant (`Expr::Num(n) => *n`, `Expr::Neg(e) => -e.eval()`, etc.). Deref coercion lets you call `e.eval()` directly on `&Box<Expr>`.
+- `node_count`: `1` for `Num`, `1 + e.node_count()` for `Neg`, `1 + a.node_count() + b.node_count()` for binary ops.
+- `Display::fmt`: `write!(f, "({a} + {b})")` works recursively because `Box<T>: Display` when `T: Display`.
+
+=== rc1
+- `record`: `self.ledger.borrow_mut().entries.push((self.name.clone(), amount));`.
+- `total`: `self.ledger.borrow().entries.iter().map(|(_, amt)| *amt).sum()`.
+- `owner_count`: `Rc::strong_count(&self.ledger)`.
+
+=== rc2
+- `new`: wrap `Self { value: value.to_string(), parent: RefCell::new(Weak::new()), children: RefCell::new(Vec::new()) }` in `Rc::new(...)`.
+- `add_child`: `*child.parent.borrow_mut() = Rc::downgrade(parent); parent.children.borrow_mut().push(Rc::clone(child));`.
+- `path_to_root`: loop `while let Some(n) = current`, push `n.value.clone()`, then set `current = n.parent.borrow().upgrade();`.

@@ -1,0 +1,24 @@
+=== traits1
+- `is_empty`: `self.len_bytes() == 0`.
+- `describe`: `if self.is_empty() { "empty".into() } else { format!("{} bytes", self.len_bytes()) }`.
+- Implement `len_bytes` as `self.len()` for `&str`, `String`, and `Vec<u8>`.
+- `total_bytes`: `items.iter().map(|item| item.len_bytes()).sum()`.
+
+=== traits2
+- `Display::fmt`: `write!(f, "({}, {})", self.first, self.second)`.
+- `largest`: `items.iter().max()`.
+- `join_display`: `items.iter().map(ToString::to_string).collect::<Vec<_>>().join(sep)`.
+- `intersect`: loop over `a`, push `item.clone()` if `b.contains(item) && !out.contains(item)`.
+
+=== traits3
+- `Add`/`Sub`/`Neg`/`Mul<f64>`: construct `Self::new(...)` component-wise.
+- `AddAssign`: `self.x += rhs.x; self.y += rhs.y;`.
+- `From<(f64, f64)>`: `Self::new(pair.0, pair.1)`.
+- `TryFrom<&[f64]>`: match `slice { &[x, y] => Ok(Self::new(x, y)), _ => Err("expected 2 elements") }`.
+
+=== traits4
+- `WordCount`: `type Output = usize;` and `input.split_whitespace().count()`.
+- `Uppercase`: `type Output = String;` and `input.to_uppercase()`.
+- `apply_transform`: `t.transform(input)`.
+- Blanket impl: `impl<T: Display> Bracketed for T { fn bracketed(&self) -> String { format!("[{self}]") } }`.
+- `run_pipeline`: `plugins.iter().fold(initial, |acc, p| p.run(acc))`.

@@ -1,0 +1,26 @@
+=== threads1
+- `chunk_size`: `len.div_ceil(n_threads).max(1)`.
+- Scoped: `thread::scope(|s| { ... })` returns whatever the closure returns. Inside, `data.chunks(size).map(|chunk| s.spawn(move || chunk.iter().sum::<u64>()))`.
+- Collect the handles into a `Vec` **before** joining. If you join inside the same lazy `map`, each thread is joined before the next is spawned, and nothing runs in parallel.
+- Arc version: `(0..len).step_by(size)` gives each chunk's `start`; `end = (start + size).min(len)`. Clone the Arc *outside* the closure (`let data = Arc::clone(&data);`) and `move` the clone in: `thread::spawn(move || data[start..end].iter().sum())`.
+- `map_in_place`: `thread::scope(|s| for chunk in data.chunks_mut(size) { s.spawn(move || for x in chunk { *x = f(*x); }); });`
+
+=== threads2
+- Part 1: `Rc` becomes `Arc` (`use std::sync::Arc`), `RefCell` becomes `Mutex`. `.borrow_mut()` / `.borrow()` become `.lock().unwrap()`. Remove the now-unused imports.
+- Part 2: for each text, `let counts = Arc::clone(&counts);` then `thread::spawn(move || { ... })`. Keep the handles and join them all.
+- Inside a thread: `text.split_whitespace().filter_map(normalize)` gives the words. Lock once, then `*map.entry(word).or_insert(0) += 1;` for each.
+- Getting the map out: once all threads are joined you hold the only `Arc`, so `Arc::try_unwrap(counts)` returns `Ok(mutex)`. Then `mutex.into_inner()` returns `Result<HashMap, PoisonError>`: `.unwrap()` it.
+
+=== channels1
+- `square_all`: `let (tx, rx) = mpsc::channel();`. For each worker `w in 0..n_workers`: clone `tx`, build that worker's share (`inputs.iter().copied().enumerate().filter(|(i, _)| i % n_workers == w).collect::<Vec<_>>()`), and `thread::spawn(move || for (i, x) in share { tx.send((i, x * x)).unwrap(); })`.
+- After the loop, `drop(tx);`. Otherwise the receiver waits forever for the original sender.
+- `let mut tagged: Vec<(usize, i64)> = rx.iter().collect();`, sort by index (`sort_unstable_by_key(|&(i, _)| i)`), then map to the values.
+- Pipeline: two `mpsc::sync_channel::<String>(2)` pairs. Thread 1 owns `lines` and the first sender. Thread 2 owns the first receiver and the second sender: `for line in raw_rx { let t = line.trim(); if !t.is_empty() { out_tx.send(t.to_uppercase()).unwrap(); } }`.
+- The caller only keeps the second receiver: `out_rx.into_iter().collect()`. Each stage ends when the thread before it finishes and drops its sender.
+
+=== threads3
+- `new`: `assert!(size > 0)`, create `mpsc::channel::<Job>()`, wrap the receiver in `Arc::new(Mutex::new(receiver))`, and spawn `size` threads, each with its own `Arc::clone` of the receiver.
+- Worker loop: `loop { let message = receiver.lock().unwrap().recv(); match message { Ok(job) => job(), Err(_) => break } }`. Binding `message` with `let` drops the guard at the `;`, so the lock is free while the job runs.
+- `execute`: `self.sender.as_ref().unwrap().send(Box::new(f)).unwrap();`. `Box::new(f)` coerces to `Box<dyn FnOnce() + Send>` because the target type is known.
+- `Drop`: `drop(self.sender.take());` first (closes the channel), then `for h in self.workers.drain(..) { h.join().unwrap(); }`. Joining first would deadlock: workers would wait for jobs forever.
+- `size`: `self.workers.len()`.

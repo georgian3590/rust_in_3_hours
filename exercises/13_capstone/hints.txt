@@ -1,0 +1,19 @@
+=== capstone1
+- Use `let mut chars = src.char_indices().peekable();` and loop `while let Some((pos, ch)) = chars.next()`.
+- For numbers (`'0'..='9'`), keep eating with `chars.next_if(|&(_, c)| c.is_ascii_digit() || c == '.')`, tracking `end = i + 1`, then parse `&src[pos..end]`.
+- For identifiers (`c.is_ascii_alphabetic() || c == '_'`), eat `c.is_ascii_alphanumeric() || c == '_'`, then match `"let" => Token::Let, word => Token::Ident(word.to_string())`.
+- For anything unknown, `return Err(LexError::UnexpectedChar { ch, pos });`.
+
+=== capstone2
+- `infix_binding_power`: `+`/`-` → `(op, 1, 2)`, `*`/`/`/`%` → `(op, 3, 4)`, `^` → `(BinOp::Pow, 6, 5)`.
+- `parse_stmt`: if `self.eat(&Token::Let)`, read `Token::Ident(name)`, `self.expect(&Token::Eq, "'='")?`, and `self.parse_expr(0)?`. Otherwise `Stmt::Expr(self.parse_expr(0)?)`. Finally ensure `self.advance()` is `None`.
+- `parse_expr(min_bp)`: `let mut lhs = self.parse_prefix()?;`, then `while let Some((op, l_bp, r_bp)) = self.peek().and_then(infix_binding_power)`, break if `l_bp < min_bp`, advance, parse `rhs = self.parse_expr(r_bp)?`, wrap into `Expr::Binary`.
+- `parse_prefix`: handle `Num`, `Ident` (check `self.eat(&Token::LParen)` for calls), `Minus` (recurse with `PREFIX_BP`), and `LParen` (`parse_expr(0)?` then `expect(RParen)`).
+
+=== capstone3
+- `eval`: match `Expr`. For `Var`, use `self.get(name).ok_or_else(|| EvalError::UnknownVariable(name.clone()))?`. For `Div | Rem`, check `if b == 0.0 { return Err(EvalError::DivisionByZero); }`. For `Call`, collect `args.iter().map(|a| self.eval(a)).collect::<Result<Vec<_>, _>>()?` and pass to `call_builtin`.
+- `run`: `match parse(src)?` — for `Let`, evaluate `value` first so a failing RHS does not insert into `self.vars`.
+- `Display for Expr`:
+  - `Neg`: wrap `inner` in parens if `inner.precedence() < self.precedence()`.
+  - `Binary`: `lhs_parens = lhs.precedence() < p || (lhs.precedence() == p && op.is_right_assoc());`
+  - `rhs_parens = !matches!(**rhs, Expr::Neg(_)) && (rhs.precedence() < p || (rhs.precedence() == p && !op.is_right_assoc()));`

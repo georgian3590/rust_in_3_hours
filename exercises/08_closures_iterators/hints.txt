@@ -1,0 +1,38 @@
+=== closures1
+- `make_adder`: the closure must own its copy of `n`, so write `move |x| x + n`.
+- `compose`: `f` and `g` are moved into the returned closure: `move |x| g(f(x))`.
+- `apply_n`: think of it as a fold over `0..n` that ignores the index: `(0..n).fold(x, |acc, _| f(acc))`.
+- `make_counter`: create `let mut count = 0;` outside the closure, then return `move || { count += 1; count }`.
+  The closure mutates state it owns, which makes it `FnMut`.
+- `pipeline`: `steps.iter().fold(x, |acc, step| step(acc))`. A `&Box<dyn Fn>` can be called directly.
+- `repeat`: the closure mutates `hits`, so it's `FnMut`. Change the bound to `F: FnMut()` and the
+  parameter to `mut f: F` (calling an `FnMut` needs a mutable borrow of it).
+- `run_once`: a closure that moves a capture out is only `FnOnce`. Change the bound to `F: FnOnce() -> String`.
+  It still accepts `Fn` closures, because every `Fn` is also `FnOnce`.
+
+=== iterators1
+- The behaviour tests already pass. Refactor one function at a time and re-run after each.
+- `sum_of_odd_squares`: `xs.iter().filter(|&&x| x % 2 != 0).map(|x| x * x).sum()`.
+- `acronym`: `split_whitespace()`, then `filter_map(|w| w.chars().next())`, then upper-case, then
+  `collect::<String>()`.
+- `dot`: `a.iter().zip(b)` stops at the shorter slice. Then `.map(|(x, y)| x * y).sum()`.
+- `parse_all`: map each string to a `Result` and `collect()` into `Result<Vec<i32>, _>`.
+- `largest_rise`: `xs.windows(2).map(|w| w[1] - w[0]).max()`.
+- `expand_ranges`: `flat_map(|&(start, end)| start..=end)`.
+- `split_by_sign`: `xs.iter().copied().partition(|&x| x >= 0)`.
+- `word_frequencies`: `fold(HashMap::new(), |mut map, word| { ...entry... ; map })`.
+- `longest_word`: `max_by_key` returns the LAST maximum on ties. Use
+  `reduce(|best, w| if w.len() > best.len() { w } else { best })`, or `.rev().max_by_key(|w| w.len())`.
+
+=== iterators2
+- `Fib`: store the next two values as `Option<u64>`: `curr: Some(0), next: Some(1)`.
+  In `next`: `let out = self.curr?;` then shift: `self.curr = self.next;` and
+  `self.next = self.next.and_then(|n| n.checked_add(out));` then `Some(out)`.
+- `RunLength::new`: `RunLength { inner: iter.peekable() }`.
+- `RunLength::next`: take the first item with `self.inner.next()?`, then keep consuming while the next
+  item is equal. `Peekable::next_if_eq(&item)` does exactly that: `while self.inner.next_if_eq(&item).is_some() { count += 1; }`.
+- `rle_encode`: `s.chars().run_length().map(|(c, n)| if n == 1 { c.to_string() } else { format!("{n}{c}") }).collect()`.
+- `Span`: guard both `next` and `next_back` with `if self.start < self.end`. `next` returns the old
+  `start` and increments it. `next_back` decrements `end` and returns the new `end`.
+- `size_hint`: `let n = self.end.saturating_sub(self.start) as usize; (n, Some(n))`. `saturating_sub`
+  handles `start > end`.

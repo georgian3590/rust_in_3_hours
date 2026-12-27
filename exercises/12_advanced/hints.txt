@@ -1,0 +1,25 @@
+=== modules1
+- `Config::new` needs `pub fn new(...)`.
+- Inside `mod net`: add `use super::Config;` and mark `default_port` as `pub(super) fn default_port()`.
+- Make `mod api` public (`pub mod api`) and re-export with `pub use super::core::{Config, make_default, port_number};`.
+
+=== macros1
+- `hashmap!`:
+  `() => { HashMap::new() };`
+  `($($k:expr => $v:expr),+ $(,)?) => {{ let mut map = HashMap::new(); $( map.insert($k, $v); )+ map }};`
+- `max!`:
+  `($x:expr) => { $x };`
+  `($x:expr, $($rest:expr),+ $(,)?) => { std::cmp::max($x, max!($($rest),+)) };`
+- `newtype_display!`: emit `#[derive(Debug, Clone, Copy, PartialEq, Eq)] pub struct $name(pub $inner);` and `impl fmt::Display for $name { ... }`.
+
+=== typestate1
+- `Request<NoUrl>::new()` sets `url: None, method: "GET".into(), _state: PhantomData`.
+- `Request<NoUrl>::url(self, url: &str)` returns `Request { url: Some(url.into()), method: self.method, _state: PhantomData }`.
+- `RingBuf::push`: check `if self.len == N { return Err(val); }`, compute `tail = (self.head + self.len) % N`, write `Some(val)`, increment `self.len`.
+- `RingBuf::pop`: check `if self.len == 0 { return None; }`, call `self.buf[self.head].take()`, advance `self.head = (self.head + 1) % N`, decrement `self.len`.
+
+=== unsafe1
+- `push`: if `self.len == N { return Err(val); }`, call `self.buf[self.len].write(val);` (safe!), increment `self.len`.
+- `pop`: decrement `self.len`, then `Some(unsafe { self.buf[self.len].assume_init_read() })`.
+- `peek`: `Some(unsafe { self.buf[self.len - 1].assume_init_ref() })`.
+- `Drop::drop`: loop `for slot in &mut self.buf[..self.len] { unsafe { slot.assume_init_drop() }; }`.

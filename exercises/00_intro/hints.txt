@@ -1,0 +1,8 @@
+=== intro1
+Two separate problems:
+
+1. `format!("Hello, {}!")` has a `{}` placeholder but no argument. Either pass one,
+   `format!("Hello, {}!", name)`, or use inline capture: `format!("Hello, {name}!")`.
+2. `let total = 0;` is immutable. Mutation is opt-in: `let mut total = 0;`
+
+Notice the compiler told you both of these, including the exact fix.

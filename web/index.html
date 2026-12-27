@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rust in 3 Hours</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦀</text></svg>">
+  <script>
+    (() => {
+      const saved = localStorage.getItem('rust3h.theme');
+      const theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.dataset.theme = theme;
+      const scale = parseFloat(localStorage.getItem('rust3h.fontScale'));
+      if (Number.isFinite(scale) && scale >= 0.85 && scale <= 1.4) {
+        document.documentElement.style.setProperty('--font-scale', String(scale));
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/web/styles.css">
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <div class="brand">
+        <span class="logo">🦀</span>
+        <div>
+          <h1>Rust in 3 Hours</h1>
+          <p>for experienced developers</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label"><span>Exercises passing</span><span id="ex-count">0/0</span></div>
+          <div class="bar"><div id="ex-bar"></div></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label"><span>Lessons completed</span><span id="lesson-count">0/0</span></div>
+          <div class="bar"><div id="lesson-bar" class="alt"></div></div>
+        </div>
+        <div class="timer" id="timer">
+          <div class="timer-read"><span id="timer-display">0:00:00</span><span class="muted"> / 3:00:00</span></div>
+          <div class="timer-btns">
+            <button id="timer-btn" class="small">▶ Start</button>
+            <button id="timer-reset" class="small ghost" title="Reset timer">↺</button>
+          </div>
+          <div class="bar thin"><div id="timer-bar" class="timebar"></div></div>
+        </div>
+      </div>
+
+      <nav id="lesson-nav"></nav>
+
+      <div class="sidebar-foot">
+        <label class="toggle" title="Re-checks this lesson's exercises every few seconds. Just save in your editor.">
+          <input type="checkbox" id="auto-check"><span class="switch"></span> Auto-check on save
+        </label>
+        <button id="check-all" class="small ghost wide">Check all exercises</button>
+      </div>
+    </aside>
+
+    <main id="main">
+      <header id="topbar">
+        <button id="menu-btn" class="ghost small" aria-label="Menu">☰</button>
+        <div id="crumb"></div>
+        <div class="kbd-hint"><kbd>←</kbd><kbd>→</kbd> prev / next lesson</div>
+        <div class="font-ctrl" role="group" aria-label="Text size">
+          <button id="font-dec" class="ghost small" type="button" title="Decrease font size">A−</button>
+          <button id="font-inc" class="ghost small" type="button" title="Increase font size">A+</button>
+        </div>
+        <button id="theme-btn" class="ghost small" type="button" aria-label="Toggle color theme" title="Switch light / dark theme"></button>
+      </header>
+      <article id="content" class="lesson"><div class="loading">Loading…</div></article>
+    </main>
+
+    <aside id="toc"></aside>
+  </div>
+
+  <div id="modal" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-title"></h3>
+        <button id="modal-close" class="ghost small" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-body" class="lesson"></div>
+    </div>
+  </div>
+  <div id="toast" role="status"></div>
+
+  <script src="/web/markdown.js"></script>
+  <script src="/web/app.js"></script>
+</body>
+</html>

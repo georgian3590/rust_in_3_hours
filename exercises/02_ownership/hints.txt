@@ -1,0 +1,28 @@
+=== ownership1
+- `stats`: `for w in words` calls `words.into_iter()` and consumes the Vec. `for w in &words` borrows it,
+  and `w` becomes a `&String`.
+- `label`: change the helper to `fn is_shouting(msg: &str) -> bool` and call it as `is_shouting(&msg)`.
+  `&String` coerces to `&str` automatically.
+- `open_accounts`: `Account { owner: owner.clone(), balance: 0 }` for the first account, then move the
+  original `owner` into the second. One allocation, not two.
+- `push_and_report`: compute `let report = format!(...)` first, then `log.push(entry)`, then return `report`.
+- `take_first`: the whole body can be `names.into_iter().next()`. It returns `None` for an empty Vec.
+
+=== ownership2
+- `exclaim`: make the parameter mutable, `pub fn exclaim(mut s: String) -> String`, then `s.push('!'); s`.
+  You own `s`, so mutating it doesn't affect anyone else.
+- `pick_longer`: `if b.len() > a.len() { b } else { a }`. The loser is dropped automatically.
+- `flush`: `std::mem::take(&mut self.pending)` returns the old String and leaves `String::new()` behind.
+- `relabel`: `std::mem::replace(&mut self.label, new_label)`.
+- `swap_contents`: `std::mem::swap(&mut self.pending, &mut other.pending)`.
+- `into_parts`: you own `self`, so destructure it: `let Buffer { label, pending } = self; (label, pending)`.
+  (`(self.label, self.pending)` also works: that's a partial move out of an owned value.)
+
+=== ownership3
+- TODO 1: `impl Drop for Guard { fn drop(&mut self) { record(&self.log, format!("close {}", self.name)); } }`
+- TODO 2: `let _ = expr;` drops the value at the semicolon. Give it a name: `let _lock = Guard::new(...)`.
+- TODO 3: create `a` and `b`, then `drop(a)` explicitly. Create `c` last and let the end of the scope
+  drop the rest: locals are dropped in reverse declaration order (c, then b).
+- TODO 4: swap the field order in `struct Nested { ... }` so `inner` is declared first.
+- TODO 5: in `commit`, record the event and set `self.committed = true`. In `Drop for Transaction`,
+  record `"rollback <name>"` only `if !self.committed`.
